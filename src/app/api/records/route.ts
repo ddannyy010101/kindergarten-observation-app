@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getCurrentTeacherId } from "@/lib/auth";
 import { recordCreateSchema } from "@/lib/validation";
 import { serializeChildRecord } from "@/lib/records";
 
 export async function GET(request: Request) {
+  const teacherId = await getCurrentTeacherId();
+  if (!teacherId) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q")?.trim();
-  const teacher = searchParams.get("teacher")?.trim();
 
   const records = await prisma.childRecord.findMany({
     where: {
+      teacherId,
       ...(query ? { childName: { contains: query, mode: "insensitive" } } : {}),
-      ...(teacher ? { teacherName: teacher } : {}),
     },
     orderBy: { updatedAt: "desc" },
   });
@@ -20,6 +25,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const teacherId = await getCurrentTeacherId();
+  if (!teacherId) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -35,12 +45,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const { childName, teacherName, age, recordDate, domainInputs, domains, summary } = parsed.data;
+  const { childName, age, recordDate, domainInputs, domains, summary } = parsed.data;
 
   const record = await prisma.childRecord.create({
     data: {
+      teacherId,
       childName,
-      teacherName,
       age,
       recordDate: recordDate ? new Date(recordDate) : new Date(),
       inputPhysicalHealth: domainInputs.physicalHealth,

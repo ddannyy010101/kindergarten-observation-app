@@ -41,7 +41,6 @@ export type ExportDocxRequestInput = z.infer<typeof exportDocxRequestSchema>;
 
 export const recordCreateSchema = z.object({
   childName: z.string().trim().min(1, "원아 이름을 입력해주세요."),
-  teacherName: z.string().trim().min(1, "담당 교사 이름을 입력해주세요."),
   age: z.union([z.literal(3), z.literal(4), z.literal(5)]),
   recordDate: z.string().optional(),
   domainInputs: domainInputsSchema,
@@ -51,7 +50,6 @@ export const recordCreateSchema = z.object({
 
 export const recordUpdateSchema = z.object({
   childName: z.string().trim().min(1).optional(),
-  teacherName: z.string().trim().min(1).optional(),
   age: z.union([z.literal(3), z.literal(4), z.literal(5)]).optional(),
   recordDate: z.string().optional(),
   domainInputs: domainInputsSchema.optional(),
@@ -62,32 +60,41 @@ export const recordUpdateSchema = z.object({
 export type RecordCreateInput = z.infer<typeof recordCreateSchema>;
 export type RecordUpdateInput = z.infer<typeof recordUpdateSchema>;
 
-const passcodeField = z
+const usernameField = z
+  .string()
+  .trim()
+  .min(2, "아이디는 2자 이상이어야 해요.")
+  .max(30, "아이디는 30자 이하로 입력해주세요.")
+  .regex(/^[a-zA-Z0-9_-]+$/, "아이디는 영문, 숫자, -, _ 만 사용할 수 있어요.");
+
+const passwordField = z
   .string()
   .min(4, "비밀번호는 4자 이상이어야 해요.")
   .max(72, "비밀번호는 72자 이하로 입력해주세요.");
 
-export const setupPasscodeSchema = z
+export const registerSchema = z
   .object({
-    passcode: passcodeField,
-    passcodeConfirm: z.string(),
+    username: usernameField,
+    password: passwordField,
+    passwordConfirm: z.string(),
   })
-  .refine((data) => data.passcode === data.passcodeConfirm, {
+  .refine((data) => data.password === data.passwordConfirm, {
     message: "비밀번호가 서로 일치하지 않아요.",
-    path: ["passcodeConfirm"],
+    path: ["passwordConfirm"],
   });
 
 export const loginSchema = z.object({
-  passcode: z.string().min(1, "비밀번호를 입력해주세요."),
+  username: z.string().trim().min(1, "아이디를 입력해주세요."),
+  password: z.string().min(1, "비밀번호를 입력해주세요."),
 });
 
-export const changePasscodeSchema = z
+export const changePasswordSchema = z
   .object({
-    currentPasscode: z.string().min(1, "현재 비밀번호를 입력해주세요."),
-    newPasscode: passcodeField,
-    newPasscodeConfirm: z.string(),
+    currentPassword: z.string().min(1, "현재 비밀번호를 입력해주세요."),
+    newPassword: passwordField,
+    newPasswordConfirm: z.string(),
   })
-  .refine((data) => data.newPasscode === data.newPasscodeConfirm, {
+  .refine((data) => data.newPassword === data.newPasswordConfirm, {
     message: "새 비밀번호가 서로 일치하지 않아요.",
-    path: ["newPasscodeConfirm"],
+    path: ["newPasswordConfirm"],
   });

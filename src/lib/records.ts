@@ -4,7 +4,6 @@ import type { DomainInputs, DomainTexts } from "@/types/record";
 export interface SerializedChildRecord {
   id: string;
   childName: string;
-  teacherName: string;
   age: 3 | 4 | 5;
   recordDate: string;
   domainInputs: DomainInputs;
@@ -18,7 +17,6 @@ export function serializeChildRecord(record: ChildRecord): SerializedChildRecord
   return {
     id: record.id,
     childName: record.childName,
-    teacherName: record.teacherName,
     age: record.age as 3 | 4 | 5,
     recordDate: record.recordDate.toISOString(),
     domainInputs: {

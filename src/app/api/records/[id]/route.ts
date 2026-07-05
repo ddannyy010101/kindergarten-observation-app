@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getCurrentTeacherId } from "@/lib/auth";
 import { recordUpdateSchema } from "@/lib/validation";
 import { serializeChildRecord } from "@/lib/records";
 
@@ -8,8 +9,13 @@ interface RouteContext {
 }
 
 export async function GET(_request: Request, { params }: RouteContext) {
+  const teacherId = await getCurrentTeacherId();
+  if (!teacherId) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
   const { id } = await params;
-  const record = await prisma.childRecord.findUnique({ where: { id } });
+  const record = await prisma.childRecord.findFirst({ where: { id, teacherId } });
   if (!record) {
     return NextResponse.json({ error: "기록을 찾을 수 없습니다." }, { status: 404 });
   }
@@ -17,6 +23,11 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 
 export async function PATCH(request: Request, { params }: RouteContext) {
+  const teacherId = await getCurrentTeacherId();
+  if (!teacherId) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
   const { id } = await params;
 
   let body: unknown;
@@ -34,9 +45,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     );
   }
 
-  const { childName, teacherName, age, recordDate, domainInputs, domains, summary } = parsed.data;
+  const { childName, age, recordDate, domainInputs, domains, summary } = parsed.data;
 
-  const existing = await prisma.childRecord.findUnique({ where: { id } });
+  const existing = await prisma.childRecord.findFirst({ where: { id, teacherId } });
   if (!existing) {
     return NextResponse.json({ error: "기록을 찾을 수 없습니다." }, { status: 404 });
   }
@@ -45,7 +56,6 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     where: { id },
     data: {
       ...(childName !== undefined && { childName }),
-      ...(teacherName !== undefined && { teacherName }),
       ...(age !== undefined && { age }),
       ...(recordDate !== undefined && { recordDate: new Date(recordDate) }),
       ...(domainInputs !== undefined && {
@@ -70,9 +80,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
+  const teacherId = await getCurrentTeacherId();
+  if (!teacherId) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
   const { id } = await params;
 
-  const existing = await prisma.childRecord.findUnique({ where: { id } });
+  const existing = await prisma.childRecord.findFirst({ where: { id, teacherId } });
   if (!existing) {
     return NextResponse.json({ error: "기록을 찾을 수 없습니다." }, { status: 404 });
   }

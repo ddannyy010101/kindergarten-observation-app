@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 
 export default function ChangePasswordPage() {
-  const [currentPasscode, setCurrentPasscode] = useState("");
-  const [newPasscode, setNewPasscode] = useState("");
-  const [newPasscodeConfirm, setNewPasscodeConfirm] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,14 +20,14 @@ export default function ChangePasswordPage() {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPasscode, newPasscode, newPasscodeConfirm }),
+        body: JSON.stringify({ currentPassword, newPassword, newPasswordConfirm }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "비밀번호 변경에 실패했습니다.");
       setSuccess(true);
-      setCurrentPasscode("");
-      setNewPasscode("");
-      setNewPasscodeConfirm("");
+      setCurrentPassword("");
+      setNewPassword("");
+      setNewPasswordConfirm("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "비밀번호 변경에 실패했습니다.");
     } finally {
@@ -46,8 +46,8 @@ export default function ChangePasswordPage() {
         <input
           type="password"
           required
-          value={currentPasscode}
-          onChange={(e) => setCurrentPasscode(e.target.value)}
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
           placeholder="현재 비밀번호"
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-300 focus:outline-none"
         />
@@ -55,8 +55,8 @@ export default function ChangePasswordPage() {
           type="password"
           required
           minLength={4}
-          value={newPasscode}
-          onChange={(e) => setNewPasscode(e.target.value)}
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
           placeholder="새 비밀번호 (4자 이상)"
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-300 focus:outline-none"
         />
@@ -64,8 +64,8 @@ export default function ChangePasswordPage() {
           type="password"
           required
           minLength={4}
-          value={newPasscodeConfirm}
-          onChange={(e) => setNewPasscodeConfirm(e.target.value)}
+          value={newPasswordConfirm}
+          onChange={(e) => setNewPasswordConfirm(e.target.value)}
           placeholder="새 비밀번호 확인"
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-300 focus:outline-none"
         />

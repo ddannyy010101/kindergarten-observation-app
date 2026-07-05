@@ -7,13 +7,24 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Teacher {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  records ChildRecord[]
+}
+
 model ChildRecord {
   id String @id @default(cuid())
 
-  childName   String
-  teacherName String
-  age         Int
-  recordDate  DateTime @default(now())
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  childName  String
+  age        Int
+  recordDate DateTime @default(now())
 
   inputPhysicalHealth     String
   inputCommunication      String
@@ -31,13 +42,7 @@ model ChildRecord {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([teacherId])
   @@index([childName])
-  @@index([teacherName])
   @@index([age])
-}
-
-model AppSettings {
-  id           Int      @id @default(1)
-  passcodeHash String
-  updatedAt    DateTime @updatedAt
 }
