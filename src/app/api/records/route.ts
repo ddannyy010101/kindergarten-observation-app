@@ -6,11 +6,13 @@ import { serializeChildRecord } from "@/lib/records";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q")?.trim();
+  const teacher = searchParams.get("teacher")?.trim();
 
   const records = await prisma.childRecord.findMany({
-    where: query
-      ? { childName: { contains: query, mode: "insensitive" } }
-      : undefined,
+    where: {
+      ...(query ? { childName: { contains: query, mode: "insensitive" } } : {}),
+      ...(teacher ? { teacherName: teacher } : {}),
+    },
     orderBy: { updatedAt: "desc" },
   });
 
@@ -33,11 +35,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const { childName, age, recordDate, domainInputs, domains, summary } = parsed.data;
+  const { childName, teacherName, age, recordDate, domainInputs, domains, summary } = parsed.data;
 
   const record = await prisma.childRecord.create({
     data: {
       childName,
+      teacherName,
       age,
       recordDate: recordDate ? new Date(recordDate) : new Date(),
       inputPhysicalHealth: domainInputs.physicalHealth,

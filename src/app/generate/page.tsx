@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import ChildInputForm, { ChildFormValues } from "@/components/ChildInputForm";
 import ResultsView from "@/components/ResultsView";
+import { applyChildName, applyChildNameToDomains } from "@/lib/korean-name";
 import type { DomainTexts } from "@/types/record";
 
 const emptyValues: ChildFormValues = {
@@ -43,7 +44,10 @@ export default function GeneratePage() {
       if (!res.ok) {
         throw new Error(data.error ?? "생성에 실패했습니다.");
       }
-      setResult(data);
+      setResult({
+        domains: applyChildNameToDomains(data.domains, values.childName),
+        summary: applyChildName(data.summary, values.childName),
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "생성에 실패했습니다.");
     } finally {

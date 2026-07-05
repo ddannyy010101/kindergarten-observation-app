@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import RecordListItem from "@/components/RecordListItem";
+import { getStoredTeacherName, setStoredTeacherName } from "@/lib/teacher-name";
 import type { SerializedChildRecord } from "@/lib/records";
 
 export default function RecordsListPage() {
@@ -14,11 +15,28 @@ export default function RecordsListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchRecords = useCallback(async (q: string) => {
+  const [teacherName, setTeacherName] = useState("");
+  const [filterMode, setFilterMode] = useState<"mine" | "all">("all");
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+
+  // localStorage는 클라이언트에서만 접근 가능 - 마운트 후에 읽어야 SSR 하이드레이션 불일치가 없다.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    const stored = getStoredTeacherName();
+    setTeacherName(stored);
+    setFilterMode(stored ? "mine" : "all");
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const fetchRecords = useCallback(async (q: string, teacher: string) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/records${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (teacher) params.set("teacher", teacher);
+      const res = await fetch(`/api/records${params.toString() ? `?${params}` : ""}`);
       if (!res.ok) throw new Error("목록을 불러오지 못했습니다.");
       setRecords(await res.json());
     } catch (err) {
@@ -29,9 +47,10 @@ export default function RecordsListPage() {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => fetchRecords(query), 250);
+    const teacherFilter = filterMode === "mine" ? teacherName : "";
+    const timer = setTimeout(() => fetchRecords(query, teacherFilter), 250);
     return () => clearTimeout(timer);
-  }, [query, fetchRecords]);
+  }, [query, filterMode, teacherName, fetchRecords]);
 
   async function handleDelete(id: string) {
     if (!confirm("이 기록을 삭제할까요? 되돌릴 수 없어요.")) return;
@@ -47,6 +66,14 @@ export default function RecordsListPage() {
     router.refresh();
   }
 
+  function handleSaveName() {
+    const trimmed = nameDraft.trim();
+    setTeacherName(trimmed);
+    setStoredTeacherName(trimmed);
+    setFilterMode(trimmed ? "mine" : "all");
+    setEditingName(false);
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <div className="mb-6 flex items-center justify-between">
@@ -60,6 +87,58 @@ export default function RecordsListPage() {
           </Link>
           <button onClick={handleLogout} className="hover:text-slate-600">
             로그아웃
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+        {editingName ? (
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              autoFocus
+              value={nameDraft}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
+              placeholder="내 이름"
+              className="rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-indigo-300 focus:outline-none"
+            />
+            <button onClick={handleSaveName} className="text-indigo-600 hover:underline">
+              저장
+            </button>
+          </div>
+        ) : (
+          <div className="text-slate-500">
+            내 이름: <span className="font-medium text-slate-700">{teacherName || "미설정"}</span>{" "}
+            <button
+              onClick={() => {
+                setNameDraft(teacherName);
+                setEditingName(true);
+              }}
+              className="ml-1 text-indigo-600 hover:underline"
+            >
+              변경
+            </button>
+          </div>
+        )}
+
+        <div className="flex overflow-hidden rounded-lg border border-slate-200">
+          <button
+            onClick={() => setFilterMode("mine")}
+            disabled={!teacherName}
+            className={`px-3 py-1.5 text-sm ${
+              filterMode === "mine" ? "bg-indigo-600 text-white" : "bg-white text-slate-500"
+            } disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            내 기록
+          </button>
+          <button
+            onClick={() => setFilterMode("all")}
+            className={`px-3 py-1.5 text-sm ${
+              filterMode === "all" ? "bg-indigo-600 text-white" : "bg-white text-slate-500"
+            }`}
+          >
+            전체보기
           </button>
         </div>
       </div>

@@ -34,7 +34,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     );
   }
 
-  const { childName, age, recordDate, domainInputs, domains, summary } = parsed.data;
+  const { childName, teacherName, age, recordDate, domainInputs, domains, summary } = parsed.data;
 
   const existing = await prisma.childRecord.findUnique({ where: { id } });
   if (!existing) {
@@ -45,6 +45,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     where: { id },
     data: {
       ...(childName !== undefined && { childName }),
+      ...(teacherName !== undefined && { teacherName }),
       ...(age !== undefined && { age }),
       ...(recordDate !== undefined && { recordDate: new Date(recordDate) }),
       ...(domainInputs !== undefined && {

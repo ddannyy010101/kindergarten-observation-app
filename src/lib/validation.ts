@@ -41,6 +41,7 @@ export type ExportDocxRequestInput = z.infer<typeof exportDocxRequestSchema>;
 
 export const recordCreateSchema = z.object({
   childName: z.string().trim().min(1, "원아 이름을 입력해주세요."),
+  teacherName: z.string().trim().min(1, "담당 교사 이름을 입력해주세요."),
   age: z.union([z.literal(3), z.literal(4), z.literal(5)]),
   recordDate: z.string().optional(),
   domainInputs: domainInputsSchema,
@@ -50,6 +51,7 @@ export const recordCreateSchema = z.object({
 
 export const recordUpdateSchema = z.object({
   childName: z.string().trim().min(1).optional(),
+  teacherName: z.string().trim().min(1).optional(),
   age: z.union([z.literal(3), z.literal(4), z.literal(5)]).optional(),
   recordDate: z.string().optional(),
   domainInputs: domainInputsSchema.optional(),

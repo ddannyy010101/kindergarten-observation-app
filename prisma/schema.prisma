@@ -10,9 +10,10 @@ datasource db {
 model ChildRecord {
   id String @id @default(cuid())
 
-  childName  String
-  age        Int
-  recordDate DateTime @default(now())
+  childName   String
+  teacherName String
+  age         Int
+  recordDate  DateTime @default(now())
 
   inputPhysicalHealth     String
   inputCommunication      String
@@ -31,6 +32,7 @@ model ChildRecord {
   updatedAt DateTime @updatedAt
 
   @@index([childName])
+  @@index([teacherName])
   @@index([age])
 }
 

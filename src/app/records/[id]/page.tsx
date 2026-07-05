@@ -48,6 +48,7 @@ export default function RecordDetailPage({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          teacherName: record.teacherName,
           domains: record.domains,
           summary: record.summary,
         }),
@@ -95,6 +96,17 @@ export default function RecordDetailPage({
       {error && (
         <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>
       )}
+
+      <label className="mt-6 block max-w-xs">
+        <span className="mb-1 block text-sm font-medium text-slate-600">담당 교사</span>
+        <input
+          type="text"
+          required
+          value={record.teacherName}
+          onChange={(e) => setRecord({ ...record, teacherName: e.target.value })}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-300 focus:outline-none"
+        />
+      </label>
 
       <div className="mt-6">
         <ResultsView

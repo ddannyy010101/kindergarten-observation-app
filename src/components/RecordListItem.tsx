@@ -15,7 +15,8 @@ export default function RecordListItem({
       <Link href={`/records/${record.id}`} className="flex-1">
         <div className="font-semibold text-slate-800">{record.childName}</div>
         <div className="mt-0.5 text-xs text-slate-400">
-          만 {record.age}세 · {new Date(record.recordDate).toLocaleDateString("ko-KR")} 작성 ·{" "}
+          담당: {record.teacherName} · 만 {record.age}세 ·{" "}
+          {new Date(record.recordDate).toLocaleDateString("ko-KR")} 작성 ·{" "}
           {new Date(record.updatedAt).toLocaleDateString("ko-KR")} 수정
         </div>
       </Link>
