@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ChildRecord {
+  id String @id @default(cuid())
+
+  childName  String
+  age        Int
+  recordDate DateTime @default(now())
+
+  inputPhysicalHealth     String
+  inputCommunication      String
+  inputSocialRelations    String
+  inputNatureExploration  String
+  inputArtisticExperience String
+
+  textPhysicalHealth     String @db.Text
+  textCommunication      String @db.Text
+  textSocialRelations    String @db.Text
+  textNatureExploration  String @db.Text
+  textArtisticExperience String @db.Text
+  textSummary            String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([childName])
+  @@index([age])
+}
+
+model AppSettings {
+  id           Int      @id @default(1)
+  passcodeHash String
+  updatedAt    DateTime @updatedAt
+}

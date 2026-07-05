@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "C:\\Users\\da_eu\\OneDrive\\바탕 화면\\행동관찰기록장\\.claude\\dev-wrapper.cmd",
+      "runtimeArgs": [],
+      "port": 3000
+    }
+  ]
+}
